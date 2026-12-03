@@ -106,7 +106,7 @@ router.use((req, res, next) => {
 router.get(
   "/auth/google",
   authMiddleware.protected,
-  authorizationMiddleware.role("superadmin", "manager"),
+  // authorizationMiddleware.role("superadmin", "manager"),
   (req, res) => {
     const url = oauth2Client.generateAuthUrl({
       access_type: "offline",
@@ -317,9 +317,9 @@ router.get("/backup", async (req, res) => {
 
 router.use(authMiddleware.protected);
 
-router.use(
-  authorizationMiddleware.role("superadmin", "manager")
-);
+// router.use(
+//   authorizationMiddleware.role("superadmin", "manager")
+// );
 
 
 /* =========================

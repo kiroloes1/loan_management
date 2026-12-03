@@ -38,7 +38,8 @@ exports.protected = async (req, res, next) => {
       });
     }
 
-    req.user = decoded;
+
+    req.user = user;
     
 
     next();

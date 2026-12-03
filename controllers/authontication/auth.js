@@ -3,19 +3,20 @@ const { console } = require('inspector');
 const jwt = require('jsonwebtoken');
 const User = require(`${__dirname}/../../models/users`);
 const nodemailer = require('nodemailer');
-
+const logger =require("../../utils/logger")
 
 const {Resend} = require('resend');
 
 //(Refresh Token)
-exports.refreshToken = async (req, res) => {
+exports.refreshToken = async (req, res ) => {
   try {
     const refreshToken = req.cookies.refreshToken;
 
  
     if (!refreshToken) {
       return res.status(401).json({
-        message: "لم يتم توفير رمز التحديث"
+        message: "لم يتم توفير رمز التحديث",
+        error:refreshToken
       });
     }
 
@@ -23,11 +24,15 @@ exports.refreshToken = async (req, res) => {
 
   
     try {
+      console.log("Refresh Token:", refreshToken); // Debugging line
+      console.log("cookie:", req.cookies); // Debugging line
       decoded = jwt.verify(refreshToken, process.env.REFRESH_JWT_SECRET);
     } catch (err) {
       res.clearCookie("refreshToken");
       return res.status(403).json({
-        message: "رمز التحديث منتهي الصلاحية أو غير صالح"
+        message: "رمز التحديث منتهي الصلاحية أو غير صالح",
+        error:refreshToken,
+       
       });
     }
 
@@ -56,7 +61,7 @@ exports.refreshToken = async (req, res) => {
     const accessToken = jwt.sign(
       {
         userId: user._id,
-        role: user.role
+        role: user?.role
       },
       process.env.ACCESS_JWT_SECRET,
       {
@@ -79,17 +84,18 @@ exports.refreshToken = async (req, res) => {
   }
 };
 //login
-exports.login = async (req, res) => {
+exports.login = async (req, res , next) => {
   try {
     const { email, password } = req.body;
 
+    
 
     if (!email || !password) {
       return res.status(400).json({ message: "الرجاء إدخال البريد الإلكتروني وكلمة المرور" });
     }
 
 
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email }).select("+password").populate("RoleID");
     if (!user) {
       return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
     }
@@ -107,20 +113,25 @@ exports.login = async (req, res) => {
 
 
   
+    
 
     const refreshPayload = {
       userId: user._id,
-      role: user.role,
-      email: user.email
+      role: user.RoleID?.Name,
+      email: user.email,
+      Permissions
+:user?.RoleID?.Permissions
+
+
     };
 
     const refreshToken = jwt.sign(
       refreshPayload,
       process.env.REFRESH_JWT_SECRET,
-      { expiresIn: user.role === "superadmin" ? "1d" : "1d" }
+      { expiresIn:"1d" }
     );
 
-    user.refreshToken.token = await bcrypt.hash(refreshToken, 10);
+    user.refreshToken.token = (refreshToken);
     user.refreshToken.isRevoked = false;
     user.lastLogin = new Date();
     await user.save();
@@ -138,8 +149,7 @@ exports.login = async (req, res) => {
   httpOnly: true,
   sameSite: "none",        // مهم جدًا
   secure: true,            // لازم مع none
-  maxAge: user.role === "admin"
-    ? 7 * 24 * 60 * 60 * 1000
+  maxAge
     : 24 * 60 * 60 * 1000
 });
 
@@ -147,8 +157,10 @@ exports.login = async (req, res) => {
     const accessToken = jwt.sign(
       refreshPayload,
       process.env.ACCESS_JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: "1d" }
     );
+
+    logger.info(`تم تسجيل الدخول بواسطه المسخدم ${user.username}`)
 
     res.status(200).json({
       message: `تم تسجيل دخول ${user.role} بنجاح`,
@@ -156,11 +168,7 @@ exports.login = async (req, res) => {
     });
 
   } catch (err) {
-    console.error("خطأ في تسجيل الدخول:", err);
-    res.status(500).json({
-      message: "خطأ داخلي في الخادم",
-      error: err.message
-    });
+       next(err)
   }
 };
 

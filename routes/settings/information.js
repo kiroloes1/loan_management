@@ -4,7 +4,7 @@ const router=express.Router();
 const setting=require(`${__dirname}/../../controllers/settings/information`)
 
 const authMiddleware = require(`${__dirname}/../../middlewares/authMiddleware`);
-const authorizationMiddleware = require(`${__dirname}/../../middlewares/authorization`);
+
 const upload = require(`${__dirname}/../../middlewares/multer`);
 
 
@@ -12,7 +12,6 @@ const upload = require(`${__dirname}/../../middlewares/multer`);
 router.get("/",setting.getSystemSettings);
 // protected routes
 router.use(authMiddleware.protected);
-router.use(authorizationMiddleware.role('superadmin')); 
 
 
 

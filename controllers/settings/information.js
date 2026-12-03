@@ -139,7 +139,8 @@ if (phones !== undefined) {
       if (settings.iconInvoices?.publicId) {
         await deleteFromCloud(settings.iconInvoices.publicId);
       }
-
+console.log("Uploaded files:", req.files);
+console.log("Invoice icon:", req.files?.iconInvoices?.[0]);
       const uploadedIconInvoices = await uploadToCloud(
         req.files.iconInvoices[0],
         "system-settings"
