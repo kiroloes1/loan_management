@@ -49,7 +49,7 @@ app.use(
 );
 
 app.use("/v1", backupRoutes);
-app.use('/v1/auth',userRoute);
+app.use('/v1/auth2',userRoute);
 app.use("/v1/settings",settings)
 app.use("/v1/roles",roleRoutes);
 app.use("/v1/users", userRoutes);
