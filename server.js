@@ -60,7 +60,7 @@ app.use("/v1/treasury", treasuryExpenseRoutes);
 app.use("/v1/mainTreasury", treasuryRoutes);
 app.use("/v1/reports", reportsRoutes);
 
-app.use("/v1/", backupRoutes);
+app.use("/v1", backupRoutes);
 
 
 
