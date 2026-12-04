@@ -28,15 +28,10 @@ exports.protected = async (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-const decoded = jwt.verify(token, process.env.ACCESS_JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.ACCESS_JWT_SECRET);
 
-if (!decoded.userId || !mongoose.Types.ObjectId.isValid(decoded.userId)) {
-  return res.status(401).json({
-    message: "Invalid user ID in authentication token",
-  });
-}
+    const user = await User.findById(decoded.userId).select("-password");
 
-const user = await User.findById(decoded.userId).select("-password");
     if (!user) {
       return res.status(401).json({
         message: "The user belonging to this token no longer exists",
