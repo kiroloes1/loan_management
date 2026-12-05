@@ -10,6 +10,21 @@ const checkPermission = require("../../middlewares/authorization").checkPermissi
 const { getDashboardStats } = require("../../controllers/dashboard/dash");
 
 
+const {getServiceTransactions} = require("../../controllers/reports/serviceTransactions");
+
+const { getUnpaidInstallments } = require("../../controllers/reports/unpaidInstallments");
+const {getAdministrativeExpenses}=require("../../controllers/reports/administrativeExpenses")
+const {
+    getPaidInstallments,
+} = require("../../controllers/reports/paidInstallments");
+const {
+    getCompletedLoans,
+} = require("../../controllers/reports/disbursedLoans");
+
+const {getCustomersReport} = require("../../controllers/reports/customersReport");
+
+
+
 
 router.get("/dashboard-stats", auth, getDashboardStats);
 // Dashboard
@@ -66,6 +81,59 @@ router.get(
     auth,
     checkPermission("report:read"),
     reportsController.getEmployeesReport
+);
+
+// استبدل auth و checkPermission بأسماء Middleware الموجودة عندك
+router.get(
+    "/paid-installments",
+    auth,
+    checkPermission("report:read"),
+    getPaidInstallments
+);
+
+router.get(
+    "/unpaid-installments",
+    auth,
+    checkPermission("report:read"),
+    getUnpaidInstallments
+);
+
+
+
+router.get(
+    "/administrative-expenses",
+    auth,
+    checkPermission("report:read"),
+    getAdministrativeExpenses
+);
+
+
+router.get(
+    "/disbursed-loans",
+    auth,
+    checkPermission("report:read"),
+    getCompletedLoans
+);
+
+router.get(
+    "/loans-completed",
+    auth,
+    checkPermission("report:read"),
+    getCompletedLoans
+);
+
+
+router.get(
+    "/service-transactions",
+    auth,
+ getServiceTransactions
+);
+
+
+router.get(
+    "/customers",
+    auth,
+    getCustomersReport
 );
 
 module.exports = router;

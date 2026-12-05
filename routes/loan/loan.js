@@ -56,6 +56,13 @@ router.get(
     loan.searchLoans 
 );
 
+
+router.get(
+    "/:loanId/payments",
+    auth,
+    checkPermission("loan:read"),
+    loanPayment.getLoanPayments
+);
 // Create loan
 router.get(
     "/:id",
@@ -72,6 +79,22 @@ router.post(
     checkPermission("loan:update"),
     loanPayment.createPayment
 );
+
+
+router.put(
+    "/payments/:paymentId",
+    auth,
+    checkPermission("loan:update"),
+    loanPayment.updatePayment
+);
+
+router.delete(
+    "/payments/:paymentId",
+    auth,
+    checkPermission("loan:update"),
+    loanPayment.deletePayment
+);
+
 
 
 

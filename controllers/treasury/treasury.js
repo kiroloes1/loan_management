@@ -277,9 +277,13 @@ exports.getAllTransactions = async (req, res, next) => {
             TreasuryTransaction.countDocuments(filter),
         ]);
 
+        const treasuryBalance=await  Treasury.findOne({isActive:true})
+
+
         return res.status(200).json({
             success: true,
             data: transactions,
+            balance:treasuryBalance?.balance || 0 ,
             pagination: {
                 total,
                 page,

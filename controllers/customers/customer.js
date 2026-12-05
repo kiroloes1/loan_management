@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 
 const Loan = require("../../models/loan");
 const LoanPayment = require("../../models/Payment");
+const logger = require("../../utils/logger");
 
 // ----------------------------------------------------
 // operations: create, update, delete, get all, get by id, search
@@ -71,11 +72,21 @@ exports.createCustomer = async (req, res , next ) => {
         // 4. Create customer
         const newCustomer = await customerModel.create(customer);
 
+        logger.info("Customer created successfully", {
+    action: "CREATE_CUSTOMER",
+    customerId: newCustomer._id.toString(),
+    customerName: newCustomer.Name,
+    performedBy: req.user?.username || "Unknown",
+    performedBy: req.user.username,
+    requestId: req.requestId || null,
+});
+        
         // 5. Success response
         return res.status(201).json({
             success: true,
             message: "تم إضافة العميل بنجاح",
-            data: newCustomer
+            data: newCustomer,
+            
         });
 
     } catch (err) {
@@ -152,6 +163,15 @@ exports.updateCustomer = async (req, res , next ) => {
             });
         }
 
+        logger.info("Customer updated successfully", {
+    action: "UPDATE_CUSTOMER",
+    customerId: updatedCustomer._id.toString(),
+    customerName: updatedCustomer.Name,
+    performedBy: req.user?.username || "Unknown",
+    performedBy: req.user.username,
+    requestId: req.requestId || null,
+    updatedFields: Object.keys(updates),
+});
         // 7. Success response
         return res.status(200).json({
             success: true,
@@ -193,6 +213,14 @@ exports.deleteCustomer = async (req, res , next ) => {
         customer.isActive = false;
         await customer.save();
 
+        logger.info("Customer deactivated successfully", {
+    action: "DEACTIVATE_CUSTOMER",
+    customerId: customer._id.toString(),
+    customerName: customer.Name,
+    performedBy: req.user?.username || "Unknown",
+    performedBy: req.user.username,
+    requestId: req.requestId || null,
+});
         return res.status(200).json({
             success: true,
             message: "تم إيقاف العميل بنجاح",
@@ -232,9 +260,18 @@ exports.activateCustomer = async (req, res , next ) => {
         customer.isActive = true;
         await customer.save();
 
+        logger.info("Customer activated successfully", {
+    action: "ACTIVATE_CUSTOMER",
+    customerId: customer._id.toString(),
+    customerName: customer.Name,
+    performedBy: req.user?.username || "Unknown",
+    performedBy: req.user.username,
+    requestId: req.requestId || null,
+});
+
         return res.status(200).json({
             success: true,
-            message: "تم إيقاف العميل بنجاح",
+            message: "تم تفعيل العميل بنجاح",
             data: customer
         });
 

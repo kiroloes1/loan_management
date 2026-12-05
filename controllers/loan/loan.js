@@ -500,6 +500,21 @@ exports.createLoan = async (req, res , next ) => {
 
         await newLoan.save({ session });
 
+        // ================= ADD LOAN DISBURSEMENT TO SERVICE EXTRA MONEY =================
+
+serviceExists.extraMoney.push({
+    type: "withdraw",
+    balance: serviceDeduction,
+    source: "manual",
+    loan: newLoan._id,
+    loanNumber: String(newLoan.loanNumber),
+    customer: customerExists._id,
+    note: `صرف قرض للعميل ${customerExists.Name} - القرض رقم ${newLoan.loanNumber}`,
+    date: loanStartDate,
+});
+
+await serviceExists.save({ session });
+
         // ================= ADD ADMINISTRATIVE EXPENSES TO TREASURY =================
 
 let updatedTreasury = treasuryExists;

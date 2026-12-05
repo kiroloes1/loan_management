@@ -48,7 +48,6 @@ app.use(
     swaggerUi.setup(swaggerSpec)
 );
 
-
 app.use('/v1/auth2',userRoute);
 app.use("/v1/settings",settings)
 app.use("/v1/roles",roleRoutes);
@@ -61,10 +60,8 @@ app.use("/v1/treasury", treasuryExpenseRoutes);
 app.use("/v1/mainTreasury", treasuryRoutes);
 app.use("/v1/reports", reportsRoutes);
 
+
 app.use("/v1", backupRoutes);
-
-
-
 
 app.use(errorHandler);
 

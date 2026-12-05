@@ -551,7 +551,7 @@ exports.getServiceById = async (req, res , next ) => {
 
 exports.searchServices = async (req, res , next ) => {
     try {
-        const { search } = req.query;
+        const { search  ,gt} = req.query;
 
         if (!search || !search.trim()) {
             return res.status(400).json({
@@ -562,13 +562,18 @@ exports.searchServices = async (req, res , next ) => {
 
         const searchValue = search.trim();
 
+        const filter={}
+
+        if(gt){
+            filter.currentBalance = {
+               $gt: 0,
+         }
+        }
         const services = await Service.find({
          isActive: true,
 
 
-         currentBalance: {
-            $gt: 0,
-         },
+          ...filter,
 
         $or: [
                 { name: { $regex: searchValue, $options: "i" } },
