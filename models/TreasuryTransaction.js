@@ -39,6 +39,10 @@ const treasuryTransactionSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "Loan",
         },
+             treasury:{
+           type: mongoose.Schema.Types.ObjectId,
+            ref: "Treasury", 
+        },
 
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
