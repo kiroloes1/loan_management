@@ -556,6 +556,7 @@ if (treasuryIncome > 0) {
         type: "administrative_expense",
 
         amount: treasuryIncome,
+        treasury:updatedTreasury._id,
 
         balanceBefore: treasuryBalanceBefore,
         balanceAfter: treasuryBalanceAfter,
