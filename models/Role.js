@@ -75,7 +75,12 @@ const PERMISSIONS = [
     "role:delete",
 
     // Audit Logs
-    "audit:read"
+    "audit:read",
+
+    "system:update",
+    "system:read",
+    "system:reset"
+
     
 ];
 
