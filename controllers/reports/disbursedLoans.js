@@ -29,48 +29,51 @@ exports.getCompletedLoans = async (req, res) => {
         // ================= DATE FILTER =================
         // تاريخ الإغلاق يعتمد على updatedAt
 
-        const dateFilter = {};
+// ================= DATE FILTER =================
+// Filter by loan start date
 
-        if (from || to) {
-            dateFilter.updatedAt = {};
+const dateFilter = {};
 
-            if (from) {
-                const fromDate = new Date(`${from}T00:00:00.000`);
+if (from || to) {
+    dateFilter.startDate = {};
 
-                if (isNaN(fromDate.getTime())) {
-                    return res.status(400).json({
-                        success: false,
-                        message: "تاريخ البداية غير صحيح",
-                    });
-                }
+    if (from) {
+        const fromDate = new Date(`${from}T00:00:00.000`);
 
-                dateFilter.updatedAt.$gte = fromDate;
-            }
-
-            if (to) {
-                const toDate = new Date(`${to}T23:59:59.999`);
-
-                if (isNaN(toDate.getTime())) {
-                    return res.status(400).json({
-                        success: false,
-                        message: "تاريخ النهاية غير صحيح",
-                    });
-                }
-
-                dateFilter.updatedAt.$lte = toDate;
-            }
-
-            if (
-                dateFilter.updatedAt.$gte &&
-                dateFilter.updatedAt.$lte &&
-                dateFilter.updatedAt.$gte > dateFilter.updatedAt.$lte
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: "تاريخ البداية يجب أن يكون قبل تاريخ النهاية",
-                });
-            }
+        if (isNaN(fromDate.getTime())) {
+            return res.status(400).json({
+                success: false,
+                message: "تاريخ البداية غير صحيح",
+            });
         }
+
+        dateFilter.startDate.$gte = fromDate;
+    }
+
+    if (to) {
+        const toDate = new Date(`${to}T23:59:59.999`);
+
+        if (isNaN(toDate.getTime())) {
+            return res.status(400).json({
+                success: false,
+                message: "تاريخ النهاية غير صحيح",
+            });
+        }
+
+        dateFilter.startDate.$lte = toDate;
+    }
+
+    if (
+        dateFilter.startDate.$gte &&
+        dateFilter.startDate.$lte &&
+        dateFilter.startDate.$gte > dateFilter.startDate.$lte
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "تاريخ البداية يجب أن يكون قبل تاريخ النهاية",
+        });
+    }
+}
 
         // ================= FILTER =================
 
@@ -94,7 +97,7 @@ exports.getCompletedLoans = async (req, res) => {
                     path: "customer",
                     select: "Name Phone",
                 }).populate("service" , "name")
-                .sort({ updatedAt: -1, createdAt: -1 })
+                .sort({ startDate: -1 })
                 .skip((currentPage - 1) * pageLimit)
                 .limit(pageLimit)
                 .lean(),
