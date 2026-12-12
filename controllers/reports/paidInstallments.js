@@ -25,49 +25,49 @@ exports.getPaidInstallments = async (req, res) => {
             });
         }
 
-        // Egypt local date boundaries (UTC+02:00)
-        const dateFilter = {};
+   // Egypt local date boundaries (UTC+02:00)
+const dateFilter = {};
 
-        if (from) {
-            const startDate = /^\d{4}-\d{2}-\d{2}$/.test(from)
-                ? new Date(`${from}T00:00:00.000+02:00`)
-                : new Date(from);
+if (from) {
+    const startDate = /^\d{4}-\d{2}-\d{2}$/.test(from)
+        ? new Date(`${from}T00:00:00.000+02:00`)
+        : new Date(from);
 
-            if (isNaN(startDate.getTime())) {
-                return res.status(400).json({
-                    success: false,
-                    message: "تاريخ البداية غير صحيح",
-                });
-            }
+    if (isNaN(startDate.getTime())) {
+        return res.status(400).json({
+            success: false,
+            message: "تاريخ البداية غير صحيح",
+        });
+    }
 
-            dateFilter.$gte = startDate;
-        }
+    dateFilter.$gte = startDate;
+}
 
-        if (to) {
-            const endDate = /^\d{4}-\d{2}-\d{2}$/.test(to)
-                ? new Date(`${to}T23:59:59.999+02:00`)
-                : new Date(to);
+if (to) {
+    const endDate = /^\d{4}-\d{2}-\d{2}$/.test(to)
+        ? new Date(`${to}T23:59:59.999+02:00`)
+        : new Date(to);
 
-            if (isNaN(endDate.getTime())) {
-                return res.status(400).json({
-                    success: false,
-                    message: "تاريخ النهاية غير صحيح",
-                });
-            }
+    if (isNaN(endDate.getTime())) {
+        return res.status(400).json({
+            success: false,
+            message: "تاريخ النهاية غير صحيح",
+        });
+    }
 
-            dateFilter.$lte = endDate;
-        }
+    dateFilter.$lte = endDate;
+}
 
-        if (
-            dateFilter.$gte &&
-            dateFilter.$lte &&
-            dateFilter.$gte > dateFilter.$lte
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "تاريخ البداية يجب أن يكون قبل تاريخ النهاية",
-            });
-        }
+if (
+    dateFilter.$gte &&
+    dateFilter.$lte &&
+    dateFilter.$gte > dateFilter.$lte
+) {
+    return res.status(400).json({
+        success: false,
+        message: "تاريخ البداية يجب أن يكون قبل تاريخ النهاية",
+    });
+}
 
         // ================= AGGREGATION =================
 
