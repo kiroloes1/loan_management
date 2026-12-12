@@ -14,6 +14,7 @@ exports.getCompletedLoans = async (req, res) => {
             status,
         } = req.query;
 
+        
         // ================= VALIDATION =================
 
         const currentPage = Math.max(1, Number(page) || 1);
