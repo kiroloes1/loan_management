@@ -12,7 +12,7 @@ const customerSchema = new mongoose.Schema({
     ID: {
         type: String,
         trim: true,
-        unique: true,
+       default: undefined
     },
 
     type:{
