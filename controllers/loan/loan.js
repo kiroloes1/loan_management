@@ -673,6 +673,13 @@ exports.deleteLoan = async (req, res, next) =>    {
 
 
         service.currentBalance += loan.amount;
+
+        
+        // Remove loan transaction from service extraMoney
+        service.extraMoney = service.extraMoney.filter(
+            (item) => !item.loan?.equals(loan._id)
+        );
+        
         await service.save({ session });
 
 
